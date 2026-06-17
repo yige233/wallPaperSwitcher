@@ -1,12 +1,10 @@
 using System;
 using System.IO;
-using System.Text;
 using System.Threading;
 using System.Reflection;
 using System.Diagnostics;
 using System.Windows.Forms;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 
 namespace WallpaperSwitcher
 {

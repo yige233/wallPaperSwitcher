@@ -3,7 +3,6 @@ using System.IO;
 using Microsoft.Win32;
 using System.Threading;
 using System.Reflection;
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace WallpaperSwitcher

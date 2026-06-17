@@ -3,9 +3,11 @@
     <TargetFramework>net472</TargetFramework>
     <OutputType>WinExe</OutputType>
     <ImplicitUsings>disable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.Net.Http" />
     <Compile Include="src\**\*.cs" />
   </ItemGroup>
 </Project>
