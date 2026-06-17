@@ -54,7 +54,7 @@ namespace WallpaperSwitcher
                 var configSchema = new List<ConfigItem>()
                 {
                 new ConfigItem("BasePath", "要存放壁纸的文件夹路径。留空则为程序所在目录。", ""),
-                new ConfigItem("ImageUrl", "壁纸图片的URL。"),
+                new ConfigItem("ImageUrl", "壁纸图片的URL或者本地文件（夹）。如果是本地文件夹，将递归读取该文件夹，并随机从中选取图像。"),
                 new ConfigItem("LockScreen", "是否同时将当前壁纸设为锁屏壁纸。", "true"),
                 new ConfigItem("IntervalSeconds", "壁纸切换间隔（秒）。如果小于10，程序将会在设置完壁纸后立即退出。", "300"),
                 new ConfigItem("IdleThresholdSeconds", "用户空闲时间（秒）。超过该时间后，将停止切换壁纸。", "3600"),
