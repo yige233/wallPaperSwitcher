@@ -47,7 +47,7 @@ WallpaperSwitcher v1.0.0.0
 [Settings]
 # 要存放壁纸的文件夹路径。
 BasePath=
-# 壁纸图片的URL。
+# 壁纸图片的URL或者本地文件（夹）。如果是本地文件夹，将递归读取该文件夹，并随机从中选取图像。
 ImageUrl=
 # 是否同时将当前壁纸设为锁屏壁纸。
 LockScreen=true
@@ -67,7 +67,7 @@ RetryAfter=60
 CurrentSlot=
 ```
 
-其中`BasePath`和`ImageUrl`是必填。修改`BasePath`后需要重启服务。其他配置项不需要重启也可以生效。
+其中`ImageUrl`是必填。修改`BasePath`后需要重启服务。其他配置项不需要重启也可以生效。
 
 ## 编译
 
