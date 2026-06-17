@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Collections.Generic;
 
 namespace WallpaperSwitcher
 {
@@ -75,6 +76,80 @@ namespace WallpaperSwitcher
             }
             return false;
         }
+        private static readonly string[] SafeExtensions = { ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif" };
+
+        private static bool IsSupportedExtension(string ext)
+        {
+            if (string.IsNullOrEmpty(ext)) return false;
+            ext = ext.ToLowerInvariant();
+            foreach (var safe in SafeExtensions)
+            {
+                if (ext == safe) return true;
+            }
+            string configStr = Config.Read("ExtraFormat");
+            if (!string.IsNullOrEmpty(configStr))
+            {
+                string[] allowedExtras = configStr.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var extra in allowedExtras)
+                {
+                    string e = extra.Trim().ToLowerInvariant();
+                    if (string.IsNullOrEmpty(e)) continue;
+                    if (ext == "." + e || ext == e) return true;
+                }
+            }
+            return false;
+        }
+
+        public static byte[] LoadFromLocal(string path)
+        {
+            try
+            {
+                List<string> files = new List<string>();
+
+                if (File.Exists(path))
+                {
+                    files.Add(path);
+                }
+                else if (Directory.Exists(path))
+                {
+                    files.AddRange(Directory.GetFiles(path, "*.*", SearchOption.AllDirectories));
+                }
+                else
+                {
+                    App.LogForce("本地路径不存在: {0}", path);
+                    return null;
+                }
+
+                // 按扩展名筛选
+                List<string> filtered = new List<string>();
+                foreach (var f in files)
+                {
+                    string ext = Path.GetExtension(f);
+                    if (IsSupportedExtension(ext))
+                    {
+                        filtered.Add(f);
+                    }
+                }
+
+                if (filtered.Count == 0)
+                {
+                    App.LogForce("在 {0} 中没有找到支持的图片文件。", path);
+                    return null;
+                }
+
+                // 随机抽取一个
+                Random rng = new Random();
+                string selected = filtered[rng.Next(filtered.Count)];
+                App.Log("从本地选取了壁纸文件: {0}", selected);
+                return File.ReadAllBytes(selected);
+            }
+            catch (Exception ex)
+            {
+                App.LogForce("读取本地文件失败: {0}", ex.Message);
+                return null;
+            }
+        }
+
         private static bool StartsWith(byte[] data, byte[] magic)
         {
             for (int i = 0; i < magic.Length; i++) if (data[i] != magic[i]) return false;
@@ -84,7 +159,16 @@ namespace WallpaperSwitcher
         {
             try
             {
-                byte[] data = Downloader.Download(url);
+                byte[] data;
+                if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    data = Downloader.Download(url);
+                }
+                else
+                {
+                    data = LoadFromLocal(url);
+                }
                 if (data == null) return false;
                 string format = GetImageFormat(data);
 

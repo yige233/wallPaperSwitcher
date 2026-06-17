@@ -20,7 +20,7 @@ namespace WallpaperSwitcher
     public static class WallpaperEngine
 
     {
-        private static string _themePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\Themes");
+        private static readonly string _themePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\Themes");
         private static FileSystemWatcher _globalWatcher;
         private static volatile bool _isInternalChange = false;
         private static Action _onUserActionCallback;

@@ -3,3 +3,4 @@ config.ini
 *.exe
 obj/
 bin/
+Slot_*

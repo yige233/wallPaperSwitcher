@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using System.Threading;
-using System.Diagnostics;
-using System.Windows.Forms;
 
 namespace WallpaperSwitcher
 {
@@ -13,17 +11,8 @@ namespace WallpaperSwitcher
         {
             try
             {
-                // 确保关键配置项存在
-                string BasePathRaw = Config.Read("BasePath");
-                if (string.IsNullOrEmpty(BasePathRaw))
-                {
-                    MessageBox.Show("配置文件中需要提供BasePath。", AppName, MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                    Process.Start(ConfigPath);
-                    return;
-                }
-
                 // --- 1. 基础路径定义 ---
-                string BasePath = Path.GetFullPath(BasePathRaw);
+                string BasePath = GetBasePath();
                 string Slot1 = Path.Combine(BasePath, "Slot_1");
                 string Slot2 = Path.Combine(BasePath, "Slot_2");
                 Directory.CreateDirectory(Slot1);

@@ -11,7 +11,7 @@ namespace WallpaperSwitcher
     partial class App
     {
         public static string AppName = "WallpaperSwitcher";
-        private static Assembly currentAssembly = Assembly.GetExecutingAssembly();
+        private static readonly Assembly currentAssembly = Assembly.GetExecutingAssembly();
         public static string AppDesc = currentAssembly.GetCustomAttribute<AssemblyDescriptionAttribute>().Description;
         public static string ExecutableName = currentAssembly.GetName().Name;
         public static string AppVersion = currentAssembly.GetName().Version.ToString();
@@ -19,7 +19,7 @@ namespace WallpaperSwitcher
         public static string ExecutablePath = Process.GetCurrentProcess().MainModule.FileName;
         public static string BaseDir = Path.GetDirectoryName(ExecutablePath);
         public static string LogPath = Path.Combine(BaseDir, AppName + ".log");
-        static string ConfigPath = GetConfigFilePath();
+        static readonly string ConfigPath = GetConfigFilePath();
         static Mutex appMutex;
         public static bool isConsole = Kernel32.AttachConsole(Kernel32.ATTACH_PARENT_PROCESS);
         public static string GetConfigFilePath()
@@ -32,6 +32,13 @@ namespace WallpaperSwitcher
                 catch { }
             }
             return Path.Combine(BaseDir, "config.ini");
+        }
+        public static string GetBasePath()
+        {
+            string raw = Config.Read("BasePath");
+            if (string.IsNullOrEmpty(raw)) return BaseDir;
+            try { return Path.GetFullPath(raw); }
+            catch { return BaseDir; }
         }
         public static bool IsBackgroundRunning()
         {
@@ -46,7 +53,7 @@ namespace WallpaperSwitcher
             {
                 var configSchema = new List<ConfigItem>()
                 {
-                new ConfigItem("BasePath", "要存放壁纸的文件夹路径。"),
+                new ConfigItem("BasePath", "要存放壁纸的文件夹路径。留空则为程序所在目录。", ""),
                 new ConfigItem("ImageUrl", "壁纸图片的URL。"),
                 new ConfigItem("LockScreen", "是否同时将当前壁纸设为锁屏壁纸。", "true"),
                 new ConfigItem("IntervalSeconds", "壁纸切换间隔（秒）。如果小于10，程序将会在设置完壁纸后立即退出。", "300"),
@@ -65,12 +72,24 @@ namespace WallpaperSwitcher
                     new EventInit("switch"),
                     new EventInit("view", delegate
                     {
-                        string WallpaperPath = Path.Combine(Config.Read("BasePath"), Config.Read("CurrentSlot"), "wp1.jpg");
+                        string WallpaperPath = Path.Combine(GetBasePath(), Config.Read("CurrentSlot"), "wp1.jpg");
                         if (File.Exists(WallpaperPath)) { Process.Start(WallpaperPath); } else { MessageBox.Show("无法打开当前的壁纸文件。", AppName, MessageBoxButtons.OK); }
                     }),
                     new EventInit("openURL", delegate
                     {
-                        if (!string.IsNullOrEmpty(currentWallpaperURL)) { Process.Start(currentWallpaperURL); } else { MessageBox.Show("当前壁纸URL没有被记录。", AppName, MessageBoxButtons.OK); }
+                        if (string.IsNullOrEmpty(currentWallpaperURL)) { MessageBox.Show("当前壁纸来源没有被记录。", AppName, MessageBoxButtons.OK); return; }
+                        if (currentWallpaperURL.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                            currentWallpaperURL.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Process.Start(currentWallpaperURL);
+                        }
+                        else
+                        {
+                            string dir = currentWallpaperURL;
+                            if (!File.Exists(dir) && !Directory.Exists(dir)) { dir = Path.GetDirectoryName(currentWallpaperURL); }
+                            if (Directory.Exists(dir)) { Process.Start("explorer.exe", dir); }
+                            else { Process.Start(currentWallpaperURL); }
+                        }
                     }),
                 };
 
