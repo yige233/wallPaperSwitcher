@@ -140,6 +140,7 @@ namespace WallpaperSwitcher
                 // 随机抽取一个
                 Random rng = new Random();
                 string selected = filtered[rng.Next(filtered.Count)];
+                App.LastWallpaper = selected;
                 App.Log("从本地选取了壁纸文件: {0}", selected);
                 return File.ReadAllBytes(selected);
             }

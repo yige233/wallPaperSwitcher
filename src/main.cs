@@ -77,19 +77,7 @@ namespace WallpaperSwitcher
                     }),
                     new EventInit("openURL", delegate
                     {
-                        if (string.IsNullOrEmpty(currentWallpaperURL)) { MessageBox.Show("当前壁纸来源没有被记录。", AppName, MessageBoxButtons.OK); return; }
-                        if (currentWallpaperURL.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                            currentWallpaperURL.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                        {
-                            Process.Start(currentWallpaperURL);
-                        }
-                        else
-                        {
-                            string dir = currentWallpaperURL;
-                            if (!File.Exists(dir) && !Directory.Exists(dir)) { dir = Path.GetDirectoryName(currentWallpaperURL); }
-                            if (Directory.Exists(dir)) { Process.Start("explorer.exe", dir); }
-                            else { Process.Start(currentWallpaperURL); }
-                        }
+                        if (!string.IsNullOrEmpty(CurrentWallpaper)) { Process.Start(CurrentWallpaper); } else { MessageBox.Show("当前壁纸URL没有被记录。", AppName, MessageBoxButtons.OK); }
                     }),
                 };
 

@@ -234,12 +234,10 @@ namespace WallpaperSwitcher
     };
     public static class Downloader
     {
-        private static string _lastURL;
         static Downloader()
         {
             System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
         }
-        public static string LastURL { get { return _lastURL; } }
         private static HttpClient CreateClient(bool useProxy)
         {
             var handler = new HttpClientHandler
@@ -280,7 +278,8 @@ namespace WallpaperSwitcher
         {
             HttpResponseMessage response = client.GetAsync(url).Result;
             response.EnsureSuccessStatusCode();
-            _lastURL = response.RequestMessage.RequestUri.ToString();
+            string _lastURL = response.RequestMessage.RequestUri.ToString();
+            App.LastWallpaper = _lastURL;
             App.Log("正在下载URL: {0}", _lastURL);
             using (Stream stream = response.Content.ReadAsStreamAsync().Result)
             using (MemoryStream ms = new MemoryStream())

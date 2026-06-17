@@ -6,7 +6,8 @@ namespace WallpaperSwitcher
 {
     partial class App
     {
-        public static string currentWallpaperURL;
+        public static string CurrentWallpaper;
+        public static string LastWallpaper;
         public static void RunServiceMode()
         {
             try
@@ -59,7 +60,7 @@ namespace WallpaperSwitcher
                         }
                         // 执行切换
                         WallpaperEngine.SetFolder(targetPath);
-                        currentWallpaperURL = Downloader.LastURL;
+                        CurrentWallpaper = App.LastWallpaper;
                         // 设置锁屏壁纸
                         bool enableLockScreen;
                         string WallpaperPath = Path.Combine(targetPath, "wp1.jpg");
