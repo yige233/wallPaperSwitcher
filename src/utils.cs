@@ -238,40 +238,48 @@ namespace WallpaperSwitcher
         {
             System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
         }
-        private static HttpClient CreateClient(bool useProxy)
+        private static HttpClient CreateClient(bool useSystemProxy)
         {
             var handler = new HttpClientHandler
             {
-                UseProxy = useProxy,
-                Proxy = null // null = 使用系统/IE代理
+                UseProxy = true,
+                // false：走本地 Happy Eyeballs 代理；true：Proxy 为 null 时使用系统/IE 代理
+                Proxy = useSystemProxy ? null : LocalProxy.Instance.Proxy
             };
+
             var client = new HttpClient(handler);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(string.Format("{0}/{1}", App.AppName, App.AppVersion));
-            // 设置超时
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                string.Format("{0}/{1}", App.AppName, App.AppVersion));
             client.Timeout = TimeSpan.FromSeconds(20);
             return client;
         }
+
         public static byte[] Download(string url)
         {
-            byte[] result;
-            try
-            {
-                using (var client = CreateClient(true))
-                {
-                    result = ExecuteDownload(client, url);
-                    return result;
-                }
-            }
-            catch (Exception ex) { LogDownloadError(url, ex, "下载失败"); }
             try
             {
                 using (var client = CreateClient(false))
                 {
-                    result = ExecuteDownload(client, url);
-                    return result;
+                    return ExecuteDownload(client, url);
                 }
             }
-            catch (Exception ex) { LogDownloadError(url, ex, "直连下载失败"); }
+            catch (Exception ex)
+            {
+                LogDownloadError(url, ex, "本地直连失败");
+            }
+
+            try
+            {
+                using (var client = CreateClient(true))
+                {
+                    return ExecuteDownload(client, url);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogDownloadError(url, ex, "系统/IE 代理下载失败");
+            }
+
             return null;
         }
         private static byte[] ExecuteDownload(HttpClient client, string url)
